@@ -8,8 +8,8 @@ const lastName = "Me";
 const suffix = "Jr";
 const street = "1600 Amphitheatre Parkway";
 const city = "Mountain View"
-const state = "California";
-const postalCode = "94043";
+const state = "Ontario";
+const postalCode = "M3H 3S3";
 const phoneType = "Mobile";
 const phoneNumber = "(650)-253-0000";
 

@@ -2,8 +2,9 @@ import { email, password, fullName, firstName, lastName, suffix, street, city, s
 import puppeteer from "puppeteer";
 import { selectorExists, withOptSelector } from './utils.js'
 
-const nextButton = 'button[data-automation-id="bottom-navigation-next-button"]';
-const url = 'https://leidos.wd5.myworkdayjobs.com/en-US/External/job/Sr-Software-Engineer_R-00159780-1';
+const nextButton = 'button[data-automation-id="pageFooterNextButton"]';
+// const url = 'https://leidos.wd5.myworkdayjobs.com/en-US/External/job/Sr-Software-Engineer_R-00159780-1';
+const url = 'https://citi.wd5.myworkdayjobs.com/en-US/2/job/Mississauga-Ontario-Canada/Senior-Java-Developer---Assistant-Vice-President_26942873-1';
 
 apply(url);
 
@@ -22,7 +23,8 @@ async function apply(url) {
 
     await startApp(page)
 
-    await page.waitForSelector('div[data-automation-id="contactInformationPage"]')
+    // await page.waitForSelector('div[data-automation-id="contactInformationPage"]');
+    await page.waitForSelector('h3[data-automation-id="jobTitleHeading"]');
 
     await fillBasicInfo(page);
 
@@ -45,6 +47,7 @@ async function getPage() {
     const browser = await puppeteer.launch({
         headless: false,
         defaultViewport: false,
+        args: ['--incognito'],
     });
     const page = await browser.newPage();
     return page;
@@ -89,57 +92,61 @@ async function startApp(page) {
 async function fillBasicInfo(page) {
     console.log("Filling basic info");
 
-    await withOptSelector(page, 'div[data-automation-id="previousWorker"] input[id="2"]',
-        (el) => { el.click(); },
-        10000
+    await withOptSelector(page, 'input[id="source--source"]',
+        async (el) => {
+            await el.click();
+            await page.keyboard.type('indeed', { delay: 100 });
+            await page.keyboard.press('Enter');
+        },
+        4000
     );
 
     /* Name */
-    await withOptSelector(page, 'div[data-automation-id="previousWorker"] input[id="2"]',
+    await withOptSelector(page, 'input[name="candidateIsPreviousWorker"][value="false"]',
         el => el.click()
     );
 
-    await withOptSelector(page, 'input[data-automation-id="legalNameSection_firstName"]',
+    await withOptSelector(page, 'input[id="name--legalName--firstName"]',
         el => el.fill(firstName)
     );
 
-    await withOptSelector(page, 'input[data-automation-id="legalNameSection_lastName"]',
+    await withOptSelector(page, 'input[id="name--legalName--lastName"]',
         el => el.fill(lastName)
     );
 
-    await withOptSelector(page, 'button[data-automation-id="legalNameSection_social"]', async el => {
-        await el.click();
-        await page.keyboard.type(suffix);
-        await page.keyboard.press('Enter');
-    });
+    // await withOptSelector(page, 'button[data-automation-id="legalNameSection_social"]', async el => {
+    //     await el.click();
+    //     await page.keyboard.type(suffix);
+    //     await page.keyboard.press('Enter');
+    // });
 
     /* Address */
-    await withOptSelector(page, 'input[data-automation-id="addressSection_addressLine1"]',
+    await withOptSelector(page, 'input[id="address--addressLine1"]',
         el => el.fill(street)
     );
 
-    await withOptSelector(page, 'input[data-automation-id="addressSection_city"]',
+    await withOptSelector(page, 'input[id="address--city"]',
         el => el.fill(city)
     );
 
-    await withOptSelector(page, 'button[data-automation-id="addressSection_countryRegion"]', async el => {
+    await withOptSelector(page, 'button[id="address--countryRegion"]', async el => {
         await el.click();
         await page.keyboard.type(state, { delay: 100 });
         await page.keyboard.press('Enter');
     });
 
-    await withOptSelector(page, 'input[data-automation-id="addressSection_postalCode"]',
+    await withOptSelector(page, 'input[id="address--postalCode"]',
         el => el.fill(postalCode)
     );
 
     /* Phone */
-    await withOptSelector(page, 'button[data-automation-id="phone-device-type"]', async el => {
+    await withOptSelector(page, 'button[id="phoneNumber--phoneType"]', async el => {
         await el.click();
-        await page.keyboard.type(phoneType, { delay: 100 });
+        await page.keyboard.type('mobile', { delay: 100 });
         await page.keyboard.press('Enter');
     });
 
-    await withOptSelector(page, 'input[data-automation-id="phone-number"]',
+    await withOptSelector(page, 'input[id="phoneNumber--phoneNumber"]',
         el => el.fill(phoneNumber)
     );
 
